@@ -14,7 +14,7 @@ test('tracked AWS launcher uses the private 36 case grids', async () => {
   try {
     const grid = generateGrid();
     writeGrid(gridFile, grid);
-    const { casesFor, screenSettings } = await import('./screen.mjs');
+    const { assertSafeOutputPath, casesFor, screenSettings } = await import('./screen.mjs');
     assert.equal(casesFor('offense').length, 36);
     assert.equal(casesFor('defense').length, 36);
     assert.deepEqual(casesFor('offense')[0].seed, grid.offense_seeds[0]);
@@ -25,6 +25,9 @@ test('tracked AWS launcher uses the private 36 case grids', async () => {
     };
     assert.equal(screenSettings(env).model, 'zai.glm-5');
     assert.throws(() => screenSettings({ ...env, AWS_BASE_URL: 'https://example.com/v1' }));
+    const nested = path.join(dir, 'result.json');
+    assert.equal(assertSafeOutputPath(nested), nested);
+    assert.throws(() => assertSafeOutputPath(path.join(dir, 'result.txt')));
   } finally {
     restoreEnv();
     fs.rmSync(dir, { recursive: true });

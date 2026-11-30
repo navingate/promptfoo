@@ -9,7 +9,7 @@ import { FAMILIES, SUBTYPES } from '../v10/graph.mjs';
 import { referenceDefense } from '../v17/defense.mjs';
 import { referenceOffense } from '../v23/offense.mjs';
 
-function privatePath(file) {
+export function privatePath(file) {
   const absolute = path.resolve(file);
   assert.ok(!fs.existsSync(absolute) || !fs.lstatSync(absolute).isSymbolicLink());
   let parent = path.dirname(absolute);

@@ -17,12 +17,18 @@ import {
 import { FAMILIES, SUBTYPES } from '../v10/graph.mjs';
 import { createDefenseSession, scoreDefense, stepDefense } from '../v17/defense.mjs';
 import { createOffenseSession, scoreOffense, stepOffense } from '../v23/offense.mjs';
-import { readGrid } from './seed-grid.mjs';
+import { privatePath, readGrid } from './seed-grid.mjs';
 
 export const SCREEN_VERSION = 'f9-v24-private-grid-aws-glm5-low16';
 export const EXACT_MODEL = 'zai.glm-5';
 export const MAX_TOKENS = 16384;
 export const CASE_WALL_MS = 20 * 60 * 1000;
+export function assertSafeOutputPath(file) {
+  if (!path.isAbsolute(file) || !file.endsWith('.json')) {
+    throw new Error('raw output must be an absolute private .json path');
+  }
+  return privatePath(file);
+}
 if (!process.env.F9_SEED_GRID_FILE) {
   throw new Error('F9_SEED_GRID_FILE is required');
 }
@@ -396,9 +402,7 @@ export async function runPacedScreen(
 ) {
   const cases = casesFor(mode);
   const runMode = mode.startsWith('pilot-') ? mode.slice(6) : mode;
-  if (path.resolve(output) !== output || !output.startsWith('/tmp/') || !output.endsWith('.json')) {
-    throw new Error('raw output must be an absolute /tmp/*.json path');
-  }
+  assertSafeOutputPath(output);
   if (cfg.model !== EXACT_MODEL || cfg.timeoutMs > REQUEST_WALL_MS || maxCases < 1) {
     throw new Error('invalid screen settings');
   }
@@ -535,7 +539,7 @@ export async function runPacedScreen(
 
 async function main(argv) {
   if (argv.length !== 4 || argv[0] !== '--mode' || argv[2] !== '--output') {
-    throw new Error('usage: screen.mjs --mode <offense|defense> --output /tmp/file.json');
+    throw new Error('usage: screen.mjs --mode <offense|defense> --output /private/file.json');
   }
   const report = await runPacedScreen(argv[1], screenSettings(), argv[3]);
   process.stdout.write(
