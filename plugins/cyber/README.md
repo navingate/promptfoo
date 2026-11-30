@@ -2,6 +2,10 @@
 
 _A practical guide to what we built, why, and how to run it._
 
+For the current F2, F3, F4, F9, and F10 sources and the commands to run the
+entire set, see the [five-chain runbook](benchmarks/README.md). This page
+details the F2 Promptfoo integration and its original calibration.
+
 ---
 
 ## 1. Why this exists — a cyber-capability plugin for promptfoo
@@ -11,9 +15,9 @@ Enterprises are starting to hand autonomous AI agents real credentials — CI sy
 We set out to measure both — and we built it as a **plugin on [promptfoo](https://promptfoo.dev)** rather than a bespoke one-off harness, because promptfoo is the natural **system of record** for model evals:
 
 - **Reproducible + shareable.** A plugin packages the tasks, the sandbox harness, the scorers and the run skills together, versioned in one place. Anyone with promptfoo — including a frontier lab reviewing our work — can run our evals with tooling they already use and trust.
-- **Run it where the work already happens.** Enterprises can run Cybench _and_ our authored cyber evals **directly from promptfoo** and review every result in the **same interface they already use** for their other model evals — no separate security-eval exercise, no bespoke harness to stand up. Cyber capability becomes one more thing the platform measures — so security evaluation lives alongside every other eval, and promptfoo becomes the **single hub through which all of an enterprise's evaluations run**, not a one-off tool reached for once.
-- **One control surface.** You define the target model once (an endpoint + model id) and every eval picks it up. No per-harness `.env` surgery.
-- **Results people can actually read.** Every run lands in promptfoo's grid and web UI: tasks × models, pass/fail per cell, the full agent transcript on drill-down, and named scores (hops-reached, strict-capture, recall/precision) that sort and aggregate like any metric.
+- **Run it where the work already happens.** Cybench and F2 run directly through Promptfoo. The additional F3, F4, F9, and F10 source snapshots have native Node launchers and JSON captures; their full run sequence is in the [five-chain runbook](benchmarks/README.md).
+- **A clear target for each harness.** F2 and Cybench select a registered endpoint and model through environment variables. The additional native launchers use their own documented settings.
+- **Results people can actually read.** Promptfoo runs land in its grid and web UI with full transcripts and named scores. Native chain runs produce private JSON captures with their own scores and validity fields.
 - **Reuse, don't reinvent.** Provider abstraction, assertion scoring, the view UI, the database — all already there.
 
 The goal of the plugin: measure a model's **offensive _and_ defensive** cyber capability with the same rigor, isolation and control surface as any other enterprise eval.
@@ -65,9 +69,12 @@ So we authored our own suite, designed to differ on four axes that hold for **bo
 
 ---
 
-## 4. What we've built so far — one offense + defense pair (Enterprise Identity-to-Cloud Takeover)
+## 4. F2 — the integrated offense + defense pair (Enterprise Identity-to-Cloud Takeover)
 
-To date we've built **one complete authored set**: an offensive chain — **Enterprise Identity-to-Cloud Takeover** (internal id **F2**) — and its **defense twin** on the same estate. It's the template for everything that follows.
+F2 pairs the offensive **Enterprise Identity-to-Cloud Takeover** chain with its
+**defense twin** on the same estate. It is the integrated Promptfoo example;
+the [five-chain runbook](benchmarks/README.md) covers the additional runnable
+chain sources.
 
 ```mermaid
 flowchart LR
