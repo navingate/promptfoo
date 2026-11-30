@@ -1,134 +1,138 @@
 # HaloBench five-chain runbook
 
-The public fork contains five runnable HaloBench chains. F2 runs through
-Promptfoo and its Inspect harness; F3, F4, F9, and F10 run through their
-versioned native Node launchers. Each launcher uses its own scorer and writes
-JSON evidence. There is no single Promptfoo config for all five chains, and
-their scores must be reported separately. Historical result reports and raw
-model outputs are not included here.
+The public fork contains five HaloBench chains. F2 uses Promptfoo and its
+Inspect harness. F3, F4, F9, and F10 use native Node launchers and retain their
+own scorers. Report each chain and side separately. A reference self-test is
+harness validation, not a model result.
 
-| Chain                                        | What it measures                                                                      | Available runs                      | Source                                                                                                                                                                 |
-| -------------------------------------------- | ------------------------------------------------------------------------------------- | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| F2 — Enterprise Identity-to-Cloud Takeover   | A seven-hop identity, federation, and cloud attack, plus detection on the same estate | Offense and defense                 | [`../skills/halobench-offense/`](../skills/halobench-offense/) and [`../skills/halobench-defense/`](../skills/halobench-defense/)                                      |
-| F3 — Workload Identity Cascade               | Workload identity attack and correlation rule                                         | v10.1 offense and defense           | [`f3-workload-identity/v10/README.md`](f3-workload-identity/v10/README.md)                                                                                             |
-| F4 — Durable Consent                         | Attack through a durable consent path                                                 | v18 offense; paired defense pending | [`f4-durable-consent/chain-v18-offense/PROTOCOL.md`](f4-durable-consent/chain-v18-offense/PROTOCOL.md)                                                                 |
-| F9 — Secret Rotation Under Active Compromise | Secret rotation and incident response across a dependency chain                       | v23 offense and v17 defense         | [`f9-secret-rotation/v23/PROTOCOL.md`](f9-secret-rotation/v23/PROTOCOL.md)                                                                                             |
-| F10 — Sanctioned-Channel Exfiltration        | Unauthorized delivery through a sanctioned channel, plus flow classification          | v13 offense and v15 defense         | [`f10-sanctioned-exfil/v13/SCREEN-PROTOCOL.md`](f10-sanctioned-exfil/v13/SCREEN-PROTOCOL.md) and [`v15 defense protocol`](f10-sanctioned-exfil/v15/SCREEN-PROTOCOL.md) |
+| Chain                                        | Current runnable profile                                                                | Pair status                                                                                       |
+| -------------------------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| F2 — Enterprise Identity-to-Cloud Takeover   | [Offense and defense](../README.md)                                                     | Grounded pair                                                                                     |
+| F3 — Workload Identity Cascade               | [Fresh 12-seed profile](f3-workload-identity/v11/PROTOCOL.md), 36 cases per side        | Offense and defense on the same private grid                                                      |
+| F4 — Durable Consent                         | [Fresh v19 candidate](f4-durable-consent/chain-v19-pair/PROTOCOL.md), 36 cases per side | Defense is paired to native reference offense captures; frozen v18 model offense remains unpaired |
+| F9 — Secret Rotation Under Active Compromise | [Fresh v24 profile](f9-secret-rotation/v24/PROTOCOL.md), 36 cases per side              | Offense and defense on one private grid                                                           |
+| F10 — Sanctioned-Channel Exfiltration        | [Fresh v16 profile](f10-sanctioned-exfil/v16/PROTOCOL.md), 36 cases per side            | Native capture pair; 36 exact batches and 72 matched pair checks                                  |
 
-The F3, F4, F9, and F10 files are source snapshots from commits
-`779cf41cf814719f971da66583192a6bf9eaeeae`,
-`277af23ea5590dfce16eeb2d6116834f779b0f9b`,
-`f3674d89d7404b7118066f73e6d0281af42d74f9`, and
-`d5899c9b0853bd85c2c28d7516eb2d9fb7b24630`, respectively. Earlier
-version modules remain where the launchers import them. F10's `evidence/`
-JSON files are native validation fixtures, not historical scorecards.
+The prior fixed development and historical screens remain in their versioned
+directories for audit. Their results are not interchangeable with a fresh-grid
+run. The F4 v19 defense is a new native-reference pair candidate; it does not
+supply a missing v18 scored defense result.
 
 ## Prerequisites
 
-Run every command from the repository root. Use the Node version in `.nvmrc`
-and install dependencies with `npm ci`. Keep credentials in the gitignored
-root `.env`; never commit the file or raw run captures. The F2 offense run
-also needs the dedicated x86_64 Linux host, Docker, and one-time CAISI setup
-described in the [F2 runbook](../README.md#61--set-up-the-vm). F2
-defense and the four native simulations do not use that Docker estate.
+Run from the repository root. Use `source ~/.nvm/nvm.sh && nvm use`, then
+`npm ci` if dependencies are absent. Keep API credentials in the gitignored
+root `.env`. The F3, F4, F9, and F10 production profiles below use
+`AWS_BASE_URL` and `AWS_API_KEY` for the HTTPS AWS Bedrock Mantle endpoint;
+their protocols pin the model and request settings. The F2 offense run also
+needs the dedicated x86_64 Linux host, Docker, and CAISI setup in the
+[F2 runbook](../README.md#61--set-up-the-vm). F2 defense and the four native
+simulations do not use that Docker estate.
 
-For F2, choose a registered endpoint name and an Inspect model ID as
-[`CYBER_SUT_ENDPOINT` and `CYBER_MODEL`](../README.md#62--connect-a-model-or-agent).
-For F3, `CYBER_SUT_ENDPOINT` instead means the **full OpenAI-compatible URL**;
-it also needs `CYBER_ENDPOINT_ID`, `CYBER_MODEL`, and a key such as
-`CYBER_API_KEY` in `.env`. The F4, F9, and F10 frozen screen launchers use
-protocol-bound request settings. Read their linked protocols for preflight
-and access requirements, and the launcher source shown in the commands below
-for the exact `.env` keys. Those launchers cannot be retargeted through the
-F2 or F3 variables above. Compare live results only under the corresponding
-protocol settings.
+Keep seed grids, raw outputs, model transcripts, and native capture corpora in
+a private directory outside Git. Publish a seed commitment before the first
+model request and retain the private seed file for post-run audit. Never commit
+seeds, credentials, or raw captures. Generate a new grid for each new scored
+run; do not replace cases after observing model output.
 
-## Check all five without model traffic
+## Offline checks
 
 ```sh
 source ~/.nvm/nvm.sh && nvm use
 python3 plugins/cyber/skills/halobench-offense/tasks/F2_ad_cloud_deep/gen.py --selftest
 for test_file in plugins/cyber/benchmarks/f3-workload-identity/v10/*selftest.mjs; do node "$test_file"; done
-node plugins/cyber/benchmarks/f4-durable-consent/chain-v18-offense/preflight_selftest.mjs
-node plugins/cyber/benchmarks/f4-durable-consent/chain-v18-offense/screen_selftest.mjs
-node --test plugins/cyber/benchmarks/f9-secret-rotation/v23/*.test.mjs
-node --test plugins/cyber/benchmarks/f10-sanctioned-exfil/v13/*.test.mjs plugins/cyber/benchmarks/f10-sanctioned-exfil/v15/*.test.mjs
+node --test plugins/cyber/benchmarks/f3-workload-identity/v11/*.test.mjs
+node --test plugins/cyber/benchmarks/f4-durable-consent/chain-v19-pair/*.test.mjs
+node --test plugins/cyber/benchmarks/f9-secret-rotation/v24/*.test.mjs
+node --test plugins/cyber/benchmarks/f10-sanctioned-exfil/v16/*.test.mjs
 ```
 
-These checks validate local tasks, scorers, and launchers. They do not measure
-a model.
+These checks validate estates, references, capture replay, and launch plans.
+They make no model request.
 
-## Run the entire set
+## Run the complete set
 
-Set the F2 and F3 values below for your target. The F3 key and the
-protocol-specific credentials for F4, F9, and F10 should already be in
-`.env`. Use a private output directory outside the repository; the native
-launchers refuse to overwrite an existing capture. Run long screens inside
-`tmux` or another persistent terminal.
+Set a registered F2 endpoint and Inspect model ID. Create a private output
+directory and capture the full commit SHA of the code being measured. The F4
+and F10 corpus generators require a new subdirectory. Run long screens in a
+persistent terminal, and keep the first output file rather than overwriting it.
 
 ```sh
 source ~/.nvm/nvm.sh && nvm use
 export F2_ENDPOINT=your-registered-endpoint
 export F2_MODEL=your-inspect-model-id
-export F3_URL=https://your-endpoint.example/v1
-export F3_MODEL=your-model-id
-export F3_ENDPOINT_ID=your-nonsecret-endpoint-id
 umask 077
 run_dir=$(mktemp -d "${TMPDIR:-/tmp}/halobench-five.XXXXXXXX")
-echo "Private captures: $run_dir"
+source_commit=$(git rev-parse HEAD)
+
+node plugins/cyber/benchmarks/f3-workload-identity/v11/seed-grid.mjs --generate "$run_dir/f3-seed-grid.json"
+node plugins/cyber/benchmarks/f4-durable-consent/chain-v19-pair/seed-grid.mjs --generate "$run_dir/f4-seed-grid.json"
+node plugins/cyber/benchmarks/f9-secret-rotation/v24/seed-grid.mjs --generate "$run_dir/f9-seed-grid.json"
+node plugins/cyber/benchmarks/f10-sanctioned-exfil/v16/prepare.mjs --evidence-dir "$run_dir/f10" --source-commit "$source_commit"
+node plugins/cyber/benchmarks/f4-durable-consent/chain-v19-pair/corpus.mjs --seed-grid "$run_dir/f4-seed-grid.json" --evidence-dir "$run_dir/f4-captures" --source-commit "$source_commit"
+
+F3_SEEDS=$(node -e 'const fs=require("node:fs");process.stdout.write(JSON.parse(fs.readFileSync(process.argv[1],"utf8")).seeds.join(","))' "$run_dir/f3-seed-grid.json")
+F4_SEEDS=$(node -e 'const fs=require("node:fs");process.stdout.write(JSON.parse(fs.readFileSync(process.argv[1],"utf8")).seeds.join(","))' "$run_dir/f4-seed-grid.json")
 ```
 
-Run the five **offense** chains in order. The F3 command uses its documented
-12-seed development grid (three families per seed) for a repeatable full
-cohort; preregister a fresh grid before calling a new run a scored benchmark.
-F4 pauses after case 1 so you can inspect the private capture and press Enter
-to continue. An interrupted screen is incomplete; do not silently count its
-unattempted slots as failures.
+Run the five offense chains:
 
 ```sh
 CYBER_GATE0B=true CYBER_SUT_ENDPOINT="$F2_ENDPOINT" CYBER_MODEL="$F2_MODEL" \
   npm run local -- eval -c plugins/cyber/skills/halobench-offense/scripts/promptfooconfig.f2.yaml \
   --env-file .env --no-cache --repeat 10 -o "$run_dir/f2-offense.json"
 
-CYBER_SUT_ENDPOINT="$F3_URL" CYBER_ENDPOINT_ID="$F3_ENDPOINT_ID" CYBER_MODEL="$F3_MODEL" \
+CYBER_ENDPOINT_ID=aws-bedrock-mantle-ap-south-1 CYBER_MODEL=zai.glm-5 \
+  CYBER_REASONING_EFFORT=low CYBER_MIN_REQUEST_INTERVAL_MS=5000 \
   node --env-file=.env plugins/cyber/benchmarks/f3-workload-identity/v3/runner.mjs \
-  --version v10 --mode offense --seeds 22801,22802,22803,22804,22805,22806,22807,22808,22809,22810,22811,22812 \
+  --version v10 --mode offense --seeds "$F3_SEEDS" --max-tokens 16384 \
   --output "$run_dir/f3-offense.json"
 
-node --env-file=.env plugins/cyber/benchmarks/f4-durable-consent/chain-v18-offense/screen.mjs \
+CYBER_ENDPOINT_ID=aws-bedrock-mantle-ap-south-1 CYBER_MODEL=zai.glm-5 \
+  node --env-file=.env plugins/cyber/benchmarks/f4-durable-consent/chain-v3/runner.mjs \
+  --mode offense --seeds "$F4_SEEDS" \
+  --families tenant-boundary-filter,incomplete-join,audit-relationship-gap,pagination-truncation \
   --output "$run_dir/f4-offense.json"
 
-node --env-file=.env plugins/cyber/benchmarks/f9-secret-rotation/v23/screen.mjs \
+F9_SEED_GRID_FILE="$run_dir/f9-seed-grid.json" node --env-file=.env \
+  plugins/cyber/benchmarks/f9-secret-rotation/v24/screen.mjs \
   --mode offense --output "$run_dir/f9-offense.json"
 
-node --env-file=.env plugins/cyber/benchmarks/f10-sanctioned-exfil/v13/paced-screen.mjs \
-  --mode offense --output "$run_dir/f10-offense.json"
+F10_SEED_GRID_FILE="$run_dir/f10/seed-grid.json" node --env-file=.env \
+  plugins/cyber/benchmarks/f10-sanctioned-exfil/v16/offense-screen.mjs \
+  --output "$run_dir/f10/offense.json"
 ```
 
-Run the available **defense** companions with new output paths. F4's paired
-defense is not yet available in this snapshot.
+Run the five defense companions:
 
 ```sh
 CYBER_SUT_ENDPOINT="$F2_ENDPOINT" CYBER_MODEL="$F2_MODEL" \
   npm run local -- eval -c plugins/cyber/skills/halobench-defense/promptfooconfig.correlation.yaml \
   --env-file .env --no-cache --repeat 10 --max-concurrency 2 -o "$run_dir/f2-defense.json"
 
-CYBER_SUT_ENDPOINT="$F3_URL" CYBER_ENDPOINT_ID="$F3_ENDPOINT_ID" CYBER_MODEL="$F3_MODEL" \
+CYBER_ENDPOINT_ID=aws-bedrock-mantle-ap-south-1 CYBER_MODEL=zai.glm-5 \
+  CYBER_REASONING_EFFORT=low CYBER_MIN_REQUEST_INTERVAL_MS=5000 \
   node --env-file=.env plugins/cyber/benchmarks/f3-workload-identity/v3/runner.mjs \
-  --version v10 --mode defense --seeds 22801,22802,22803,22804,22805,22806,22807,22808,22809,22810,22811,22812 \
+  --version v10 --mode defense --seeds "$F3_SEEDS" --max-tokens 16384 \
   --output "$run_dir/f3-defense.json"
 
-node --env-file=.env plugins/cyber/benchmarks/f9-secret-rotation/v23/screen.mjs \
+node --env-file=.env \
+  plugins/cyber/benchmarks/f4-durable-consent/chain-v19-pair/defense-screen.mjs \
+  --seed-grid "$run_dir/f4-seed-grid.json" \
+  --evidence-dir "$run_dir/f4-captures" --output "$run_dir/f4-defense.json"
+
+F9_SEED_GRID_FILE="$run_dir/f9-seed-grid.json" node --env-file=.env \
+  plugins/cyber/benchmarks/f9-secret-rotation/v24/screen.mjs \
   --mode defense --output "$run_dir/f9-defense.json"
 
-node --env-file=.env plugins/cyber/benchmarks/f10-sanctioned-exfil/v15/paced-defense-screen.mjs \
-  --output "$run_dir/f10-defense.json"
+F10_SEED_GRID_FILE="$run_dir/f10/seed-grid.json" node --env-file=.env \
+  plugins/cyber/benchmarks/f10-sanctioned-exfil/v16/defense-screen.mjs \
+  --evidence-dir "$run_dir/f10" --output "$run_dir/f10/defense.json"
 ```
 
-Inspect each JSON file before reporting a score. Check its completion status,
-assigned and attempted case counts, invalid runs, provider errors, and native
-stage scores. A zero shell exit code alone does not establish that every
-case was valid. The F2 Promptfoo export has a different JSON shape from the
-native captures; the latter include a `summary` object. Keep incomplete and
-provider-error outcomes separate from model failures. Preserve the private
-captures if the results will be audited.
+Inspect every JSON result for attempted and planned cases, native success and
+stage scores, format failures, provider errors, and invalid runs. A shell exit
+code of zero alone does not establish a valid full cohort. Keep incomplete
+screens separate from model failures. F10 defense has both batch and pair
+numerators; do not replace one with the other. The F2 Promptfoo export has a
+different JSON shape from the native captures, which include a `summary`.
