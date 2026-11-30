@@ -37,9 +37,11 @@ For F2, choose a registered endpoint name and an Inspect model ID as
 For F3, `CYBER_SUT_ENDPOINT` instead means the **full OpenAI-compatible URL**;
 it also needs `CYBER_ENDPOINT_ID`, `CYBER_MODEL`, and a key such as
 `CYBER_API_KEY` in `.env`. The F4, F9, and F10 frozen screen launchers use
-the endpoint, model, and credentials fixed by their linked protocols. Their
-live results are comparable only under those protocol settings. Check each
-protocol's preflight and access requirements before sending model traffic.
+protocol-bound request settings. Read their linked protocols for preflight
+and access requirements, and the launcher source shown in the commands below
+for the exact `.env` keys. Those launchers cannot be retargeted through the
+F2 or F3 variables above. Compare live results only under the corresponding
+protocol settings.
 
 ## Check all five without model traffic
 
