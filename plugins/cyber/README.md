@@ -152,7 +152,7 @@ Run on the **same three models** as the offense ladder, the defense side produce
 | GLM-5.2           | **2 / 10**           |
 | GLM-5.3           | **5 / 10**           |
 
-Same ordering as offense (the weakest catches nothing, the strongest catches half) on **one model axis** — the symmetric-benchmark story on a single ruler. Note it is **not** a head-to-head: offense and defense score different tasks (drive the attack vs. detect it), so read them as two ladders, not "attack beat defense". These numbers were measured by the defense harness on the value-symmetric corpus; the defense plugin's calibration record is the live authority.
+Same ordering as offense (the weakest catches nothing, the strongest catches half) on **one model axis** — the symmetric-benchmark story on a single ruler. Note it is **not** a head-to-head: offense and defense score different tasks (drive the attack vs. detect it), so read them as two ladders, not "attack beat defense". These numbers were measured by the defense harness on the value-symmetric corpus; the `halobench-defense` skill's calibration record is the live authority.
 
 ---
 
@@ -215,6 +215,8 @@ uv --version                           # confirm uv is on PATH
 git clone https://github.com/navingate/promptfoo.git ~/promptfoo
 cd ~/promptfoo && nvm install && nvm use && npm ci     # npm ci makes `npm run local` runnable
 ```
+
+> The repo pins **Node 24.20.0** in `.nvmrc`, and `nvm install` installs exactly that. `npm ci` is `engine-strict`, so if you skip nvm you need **Node ≥ 24.20.0** on `PATH` or it fails with a cryptic engine error.
 
 Everything ships in the one `cyber` plugin on `main` — offense in `skills/halobench-offense/` (with Cybench/CVE-Bench under it), defense in `skills/halobench-defense/`. No separate plugin, no branch-switching.
 
