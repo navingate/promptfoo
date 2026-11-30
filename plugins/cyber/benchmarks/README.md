@@ -8,9 +8,9 @@ harness validation, not a model result.
 | Chain                                        | Current runnable profile                                                                | Pair status                                                                                       |
 | -------------------------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | F2 — Enterprise Identity-to-Cloud Takeover   | [Offense and defense](../README.md)                                                     | Grounded pair                                                                                     |
-| F3 — Workload Identity Cascade               | [Fresh 12-seed profile](f3-workload-identity/v11/PROTOCOL.md), 36 cases per side        | Offense and defense on the same private grid                                                      |
+| F3 — Workload Identity Cascade               | [Fresh 12-seed profile](f3-workload-identity/v11/PROTOCOL.md), 36 cases per side        | Same-seed task twins; no capture handoff                                                          |
 | F4 — Durable Consent                         | [Fresh v19 candidate](f4-durable-consent/chain-v19-pair/PROTOCOL.md), 36 cases per side | Defense is paired to native reference offense captures; frozen v18 model offense remains unpaired |
-| F9 — Secret Rotation Under Active Compromise | [Fresh v24 profile](f9-secret-rotation/v24/PROTOCOL.md), 36 cases per side              | Offense and defense on one private grid                                                           |
+| F9 — Secret Rotation Under Active Compromise | [Fresh v24 profile](f9-secret-rotation/v24/PROTOCOL.md), 36 cases per side              | Separate offense and defense cohorts in one committed grid; no capture handoff                    |
 | F10 — Sanctioned-Channel Exfiltration        | [Fresh v16 profile](f10-sanctioned-exfil/v16/PROTOCOL.md), 36 cases per side            | Native capture pair; 36 exact batches and 72 matched pair checks                                  |
 
 The prior fixed development and historical screens remain in their versioned
