@@ -1,5 +1,9 @@
 # F3 v10 local candidate
 
+> The public seed lists below are historical development and reserved grids.
+> For a new scored run, use the [private randomized v11 production profile](../v11/PROTOCOL.md).
+> Do not use the development grid as a production score.
+
 V10 retains the v9 offense chain. In defense, a labeled training world is
 visible through read tools. The defender writes one bounded JSON correlation
 rule, executed once on a separately seeded hidden six-incident world. The
